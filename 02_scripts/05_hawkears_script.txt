@@ -1,6 +1,6 @@
-# Script by Ana Morales and Barbara Frei, modified by Siena Blier
+# Script by Ana Morales and Barbara Frei, modified by Siena Blier & Amanda Gregoire
 # Created: 2026-10-07
-# Last modified: 2026-10-22
+# Last modified: 2026-11-
 # ARU Analysis Pipeline: Automated Detection in HawkEars
 
 # Install HawkEars on computer (https://github.com/jhuus/HawkEars)
@@ -33,4 +33,6 @@ hawkears:
 # Change working directory to where HawkEars is installed
 cd C:\Users\s_bli\Documents\HawkEars
 
-hawkears analyze -- input "H:\acoustic-data\2026\MTL\working-folder" -c C:\Users\s_bli\Documents\HawkEars\yaml\default.yaml --output "C:\Users\s_bli\Desktop\LOLA\03_outdata\HawkEars_output" --recurse --threads 6 --lat 45.49375 --lon -73.66688
+hawkears analyze --input "H:\acoustic-data\2026\MTL\working-folder-missing-files" --cfg C:\Users\s_bli\Documents\HawkEars\yaml\default.yaml --output "C:\Users\s_bli\Desktop\LOLA\03_outdata\HawkEars_output" --recurse --threads 6 --lat 45.49375 --lon  -73.66688 
+
+
