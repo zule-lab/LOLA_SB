@@ -30,14 +30,9 @@ column_names <- c("Start (s)", "End (s)", "Common name")  # Adjust as per your f
 species_list_df <- read.csv("01_rawdata/acoustic/species_list.csv", sep = "_") # Check with Barbara
 species_codes <- read.csv("01_rawdata/acoustic/species_codes_WT.csv")
 target_species_df <- left_join(species_list_df,species_codes,by=join_by(Common.name==common))
-
 # Change AMGO to AGOL so it matches what I've got
 target_species_df$species[(target_species_df$species == "AMGO")] <- "AGOL"
-
-
 target_list <- c(target_species_df$species)
-
-
 
 # Read and combine all files into one dataframe, adding the filename as a column
 # It will skip files that have no detections
@@ -92,12 +87,16 @@ spring.tags <- all_HEdata.1 %>%
 start.summer <- as.Date("2026-06-06")
 end.summer <- as.Date("2026-07-06")
 
-
 summer.tags <-  all_HEdata.1 %>% 
   filter(date >= start.summer & date <= end.summer)
 
-# Export processed tags
+# Sanity check
+nrow(spring.tags) + nrow(summer.tags) == nrow(all_HEdata.1)
 
+# Export processed tags
+save(spring.tags, file = "03_outdata/acoustic/spring.tags.RData")
+save(summer.tags, file = "03_outdata/acoustic/summer.tags.RData")
+  # Code from: https://stat.ethz.ch/R-manual/R-devel/library/base/html/save.html
 
 # 2. Get SR per site ------------------------------------------------------
 
