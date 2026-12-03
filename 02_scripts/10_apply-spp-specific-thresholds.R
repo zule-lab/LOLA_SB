@@ -154,12 +154,55 @@ save(summer.summary, file = "03_outdata/acoustic/summer.summary.RData")
 rm(summer.SR, summer.threshold.spp, summer.nothreshold.spp, 
    summer.pass.spp)
 
+# Total # of tags for species sans thresholds
+
+no.threshold.tags <- spring.tags.1 %>% 
+  filter(has_threshold == FALSE) %>% 
+  group_by(location) %>% 
+  summarize(no.threshold.tags = n())
+
+no.threshold.tags_0.9 <- spring.tags.1 %>% 
+  filter(has_threshold == FALSE & Confidence >= 0.9) %>% 
+  group_by(location) %>% 
+  summarize(no.threshold.tags_0.9 = n())  
+
+spring.tags.to.validate <- merge(no.threshold.tags, no.threshold.tags_0.9, by ="location")
+  # Didn't divide by species
+
+# Save!
+save(spring.tags.to.validate, file = "03_outdata/acoustic/spring.tags.to.validate.RData")
+
+
+# Repeat for summer
+
+no.threshold.tags <- summer.tags.1 %>% 
+  filter(has_threshold == FALSE) %>% 
+  group_by(location) %>% 
+  summarize(no.threshold.tags = n())
+
+no.threshold.tags_0.9 <- summer.tags.1 %>% 
+  filter(has_threshold == FALSE & Confidence >= 0.9) %>% 
+  group_by(location) %>% 
+  summarize(no.threshold.tags_0.9 = n())  
+
+# Divide up by species?
+summer.tags.to.validate <- merge(no.threshold.tags, no.threshold.tags_0.9, by ="location")
+
+# Save!
+save(summer.tags.to.validate, file = "03_outdata/acoustic/summer.tags.to.validate.RData")
+
+# Overall summary
+
+spring.tags.1 %>% 
+  filter(has_threshold == FALSE & Confidence >= 0.9) %>% 
+  summarize(n.tags = n())  # 9700
+
+summer.tags.1 %>% 
+  filter(has_threshold == FALSE & Confidence >= 0.9) %>% 
+  summarize(n.tags = n())  # 12703
+
+########### START HERE
 
 # For species that pass threshold - how many tags pass the threshold and how many tags total
 
-
-# Total # of tags for species sans thresholds
-
-
-aggregate.data.frame()
 
