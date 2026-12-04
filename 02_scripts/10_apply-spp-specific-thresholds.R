@@ -65,6 +65,10 @@ spring.tags.1$pass_threshold <- case_when(spring.tags.1$has_threshold ==TRUE & (
                                           is.na(spring.tags.1$has_threshold) ~ NA)
 # Code from: https://www.statology.org/dplyr-case_when/
 
+
+# 03. Species-level summaries --------------------------------------------------
+
+
 # How many species per site have a threshold
 spring.threshold.spp <- spring.tags.1 %>% 
   filter(has_threshold ==TRUE) %>% 
@@ -154,6 +158,77 @@ save(summer.summary, file = "03_outdata/acoustic/summer.summary.RData")
 rm(summer.SR, summer.threshold.spp, summer.nothreshold.spp, 
    summer.pass.spp)
 
+
+# 04. # of tags to validate -----------------------------------------------
+
+# For spring, how many TOTAL TAGS per species for species without a threshold
+spring.tags.to.val <- spring.tags.1 %>% 
+  filter(has_threshold ==FALSE) %>% 
+  group_by(location, Common.name) %>% 
+  summarize(n.tags = n())
+
+# Sanity check
+# spring.tags.1 %>% 
+#   filter(Common.name == "AGOL" & location == "D1CCPL-1") %>% 
+#   nrow()
+
+# For spring, how many TAGS ABOVE 0.7 CONFIDENCE for species without a threshold
+spring.tags.to.val_0.7 <- spring.tags.1 %>% 
+  filter(has_threshold ==FALSE, Confidence >=0.7) %>% 
+  group_by(location, Common.name) %>% 
+  summarize(n.tags_0.7 = n())
+
+spring.tags.to.val.1 <- left_join(spring.tags.to.val, spring.tags.to.val_0.7,
+                                  by = c("location", "Common.name"))
+  # Code from: https://www.statology.org/dplyr-join-on-multiple-columns/
+
+# Change NA's to 0's
+spring.tags.to.val.1$n.tags_0.7[is.na(spring.tags.to.val.1$n.tags_0.7)] <- 0
+
+spring.tags.to.val.1$proportion_above_0.7 <- spring.tags.to.val.1$n.tags_0.7 / spring.tags.to.val.1$n.tags
+
+# Save!
+write.csv(spring.tags.to.val.1, file = "03_outdata/acoustic/spring.tags.to.validate.csv")
+rm(spring.tags.to.val, spring.tags.to.val_0.7)
+
+# For summer
+
+summer.tags.to.val <- summer.tags.1 %>% 
+  filter(has_threshold ==FALSE) %>% 
+  group_by(location, Common.name) %>% 
+  summarize(n.tags = n())
+
+summer.tags.to.val_0.7 <- summer.tags.1 %>% 
+  filter(has_threshold ==FALSE, Confidence >=0.7) %>% 
+  group_by(location, Common.name) %>% 
+  summarize(n.tags_0.7 = n())
+
+summer.tags.to.val.1 <- left_join(summer.tags.to.val, summer.tags.to.val_0.7,
+                                  by = c("location", "Common.name"))
+# Code from: https://www.statology.org/dplyr-join-on-multiple-columns/
+
+# Change NA's to 0's
+summer.tags.to.val.1$n.tags_0.7[is.na(summer.tags.to.val.1$n.tags_0.7)] <- 0
+
+summer.tags.to.val.1$proportion_above_0.7 <- summer.tags.to.val.1$n.tags_0.7 / summer.tags.to.val.1$n.tags
+
+# Save!
+write.csv(summer.tags.to.val.1, file = "03_outdata/acoustic/summer.tags.to.validate.csv")
+rm(summer.tags.to.val, summer.tags.to.val_0.7)
+
+
+
+
+
+
+
+########### START HERE
+
+# For species that pass threshold - how many tags pass the threshold and how many tags total
+
+
+# XX. Cuts ----------------------------------------------------------------
+
 # Total # of tags for species sans thresholds
 
 no.threshold.tags <- spring.tags.1 %>% 
@@ -167,7 +242,7 @@ no.threshold.tags_0.9 <- spring.tags.1 %>%
   summarize(no.threshold.tags_0.9 = n())  
 
 spring.tags.to.validate <- merge(no.threshold.tags, no.threshold.tags_0.9, by ="location")
-  # Didn't divide by species
+# Didn't divide by species
 
 # Save!
 save(spring.tags.to.validate, file = "03_outdata/acoustic/spring.tags.to.validate.RData")
@@ -200,9 +275,4 @@ spring.tags.1 %>%
 summer.tags.1 %>% 
   filter(has_threshold == FALSE & Confidence >= 0.9) %>% 
   summarize(n.tags = n())  # 12703
-
-########### START HERE
-
-# For species that pass threshold - how many tags pass the threshold and how many tags total
-
 
